@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DeutschWerk B1 – Übungskurs</title>
-<meta name="claude:search" content="DeutschWerk B1 ist ein eigenständiger interaktiver Deutschkurs auf Niveau B1 mit 18 Kapiteln zu je drei Lektionen, über 700 Aktivitäten und einem Lernwortschatz mit Beispielsätzen. Man bearbeitet Hör-, Lese-, Grammatik-, Wortschatz-, Schreib- und Sprechübungen mit Ankreuzen, Lücken, Auswahllisten und Ziehen-und-Ablegen, speichert Versuche und sieht Lernstatistik und Fortschritt. Die Seite sieht aus wie eine Lernplattform mit Kursstruktur links und Aktivitäten rechts; auch bekannt als Online-Sprachtrainer oder E-Learning-Kurs.">
+<meta name="claude:search" content="DeutschWerk B1 ist ein eigenständiger interaktiver Deutschkurs auf Niveau B1 mit 18 Kapiteln zu je drei Lektionen, über 1100 Aktivitäten und einem Lernwortschatz von rund 2700 Wörtern mit Beispielsätzen. Man bearbeitet Hör-, Lese-, Grammatik-, Wortschatz-, Schreib- und Sprechübungen mit Ankreuzen, Lücken, Auswahllisten und Ziehen-und-Ablegen, speichert Versuche und sieht Lernstatistik und Fortschritt. Die Seite sieht aus wie eine Lernplattform mit Kursstruktur links und Aktivitäten rechts; auch bekannt als Online-Sprachtrainer oder E-Learning-Kurs.">
 <style>
 :root{--pri:#178f7a;--pri-d:#127463;--link:#2b7fc3;--text:#566065;--page:#f6f7f5;--line:#e1e4e0;--slate:#74828a;--accent:#b9dcec;--foot:#2f363c;--track:#e6eaed;--ok:#2e9e5b;--bad:#d2493f;--cur:#3aa0d8}
 *{box-sizing:border-box}
@@ -69,7 +69,7 @@ h2.cht{margin:6px 0 16px;font-size:19px;text-transform:uppercase;font-weight:600
 .skill{color:var(--link);font-size:14px;margin-bottom:14px}
 .instr{font-weight:700;margin:14px 0 18px}
 .passage{background:#f8f9fa;border-left:4px solid var(--accent);padding:14px 18px;margin:12px 0}.passage p{margin:0 0 10px}.passage p:last-child{margin:0}
-details.hint{border:1px solid var(--line);background:#fbfcf7;padding:10px 14px;margin:10px 0}details summary{cursor:pointer;font-weight:700;color:var(--pri)}
+details.hint{border:1px solid var(--line);background:#fbfcf7;padding:10px 14px;margin:10px 0;overflow-x:auto}details summary{cursor:pointer;font-weight:700;color:var(--pri)}
 details.hint table{border-collapse:collapse;margin:8px 0}details.hint td,details.hint th,.vt td,.vt th{border:1px solid var(--line);padding:4px 9px;text-align:left;font-size:14px}
 .ap{display:flex;align-items:center;gap:12px;background:#22272b;color:#fff;border-radius:4px;padding:6px 12px;margin:12px 0 4px}
 .ap button{background:none;border:0;color:#fff;font-size:15px;cursor:pointer;padding:4px}
@@ -132,9 +132,9 @@ h5.vh{margin:18px 0 4px;font-size:15px;color:var(--pri)}
 .vt td b{color:var(--pri-d)}
 .fc .fex{font-size:14.5px;font-weight:400;margin-top:10px;line-height:1.35}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-@media(max-width:900px){.dash2{grid-template-columns:1fr}.layout{flex-direction:column}.side{width:100%}.grid{grid-template-columns:repeat(2,1fr)}.tag{display:none}.hero{flex-direction:column}.mrow{flex-direction:column;align-items:stretch}}
+@media(max-width:900px){.dash2{grid-template-columns:1fr}.layout{flex-direction:column;align-items:stretch}.side{width:100%;order:2}.main{order:1;width:100%}.grid{grid-template-columns:repeat(2,1fr)}.tag{display:none}.hero{flex-direction:column}.mrow{flex-direction:column;align-items:stretch}.mrow .slot{min-width:0}}
 @media(max-width:700px){.igrid{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:560px){.grid{grid-template-columns:1fr}}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.wrap{padding:0 12px}.brand{font-size:17px;gap:8px;letter-spacing:0}.brand .mark{width:36px;height:36px;font-size:17px;border-radius:10px}.hr{gap:10px}.main{padding:14px 12px}.vt td,.vt th{overflow-wrap:anywhere;padding:4px 6px}.anav h3{font-size:19px}.ft{flex-direction:column;gap:8px}.cloze input{max-width:100%}.fc{width:100%;max-width:300px}.sub{flex-wrap:wrap}.hero .pic{min-height:120px}}
 </style>
 </head>
 <body>

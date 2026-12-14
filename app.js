@@ -15,7 +15,8 @@ const wkey=w=>String(w).replace(/^(der|die|das) /,'').replace(/ \(Pl\.\)$/,'').r
 const exShow=s=>esc(s).replace(/\{([^}|]*)[^}]*\}/g,'<b>$1</b>');
 function vocabActs(n,b,block){
   const W={m:[],s:[],art:null},pre='c'+n+'w'+(b+1);
-  for(let k=0;k*9<block.length;k++){const set=block.slice(k*9,k*9+9);
+  const SZ=block.length>=48?12:9;
+  for(let k=0;k*SZ<block.length;k++){const set=block.slice(k*SZ,k*SZ+SZ);
     W.m.push({id:pre+'m'+(k+1),k:'match',t:'Wörter '+(k+1)+': zuordnen',s:'Wortschatz',q:'Was bedeutet das Wort? Ziehen Sie die englische Bedeutung zum deutschen Wort.',i:set.map(v=>[v[0],v[1]])});
     if(k===1)W.s.push({id:pre+'s'+(k+1),k:'drag',nt:1,raw:1,t:'Wörter '+(k+1)+': hören und einsetzen',s:'Hören',q:'Hören Sie die Sätze. Ziehen Sie die Wörter in die Lücken.',au:set.map(v=>v[2].replace(/\{([^}|]*)[^}]*\}/g,'$1')),x:set.map((v,i)=>(i+1)+'. '+v[2].replace(/\{([^}|]*)[^}]*\}/g,'{$1}')).join('\n')});
     else W.s.push({id:pre+'s'+(k+1),k:'gap',ph:1,t:'Wörter '+(k+1)+': im Satz',s:'Wortschatz',q:'Ergänzen Sie das passende Wort in der richtigen Form. Die englische Bedeutung und der erste Buchstabe helfen Ihnen.',x:set.map((v,i)=>(i+1)+'. '+v[2]+' ⟦'+v[1]+'⟧').join('\n')})}
@@ -36,15 +37,20 @@ COURSE.forEach(c=>{
   const perL=[[],[],[]];extras.forEach((a,j)=>perL[[2,0,1][j%3]].push(a));
   const xa=[[],[],[]];XACT.filter(x=>x[0]===n).forEach((x,k)=>{x[2].id='c'+n+'x'+(k+1);xa[Math.min(2,Math.max(0,x[1]-1))].push(x[2])});
   c.vb=VOC[n]||[];
-  const have={};c.vb.forEach(b=>b.forEach(v=>have[wkey(v[0])]=1));c.vx=(c.v||[]).filter(v=>!have[wkey(v[0])]);
-  c.words=c.vb.reduce((s,b)=>s+b.length,0)+c.vx.length;
+  const have={};c.vb.forEach(b=>b.forEach(v=>have[wkey(v[0])]=1));c.vx=(c.v||[]).filter(v=>!have[wkey(v[0])]);c.vx.forEach(v=>have[wkey(v[0])]=1);
+  /* Bildwörter der ersten Aktivität: mit Bedeutung in der Wortliste, wenn sie dort noch nicht stehen */
+  c.vi=IMG[n]&&IMG[n].g?IMG[n].i.map((e,j)=>[e[1],IMG[n].g[j]||'',e[0]]).filter(v=>v[1]&&!have[wkey(v[0])]):[];
+  c.words=c.vb.reduce((s,b)=>s+b.length,0)+c.vx.length+c.vi.length;
+  const mix=(P,Q)=>{const o=[];let i=0,j=0;while(i<P.length||j<Q.length){if(j>=Q.length||(i<P.length&&i*Q.length<=j*P.length))o.push(P[i++]);else o.push(Q[j++])}return o};
+  /* Reihenfolge in der Lektion: Wortschatz und Inhalte wechseln sich ab; Texte (Hören/Lesen) und Übungen im Wechsel, Schreiben und Sprechen am Ende */
   L.forEach((u,b)=>{
-    const A=u.acts,W=c.vb[b]?vocabActs(n,b,c.vb[b]):{m:[],s:[],art:null},E=perL[b],out=[],push=x=>{if(x)out.push(x)};
-    if(b===0&&IMG[n])push({id:'c'+n+'i1',k:'imatch',t:IMG[n].t,i:IMG[n].i});
-    push(W.m[0]);push(A[0]);push(W.s[0]);push(A[1]);push(E[0]);push(W.m[1]);push(A[2]);push(W.s[1]);
-    xa[b].forEach(push);push(A[3]);push(W.m[2]);push(E[1]);push(W.s[2]);E.slice(2).forEach(push);
-    W.m.slice(3).forEach((m,i)=>{push(m);push(W.s[3+i])});push(W.art);A.slice(4).forEach(push);
-    if(b===2){push(test);fin.forEach(push)}
+    const W=c.vb[b]?vocabActs(n,b,c.vb[b]):{m:[],s:[],art:null},Wq=[];
+    W.m.forEach((m,i)=>{Wq.push(m);if(W.s[i])Wq.push(W.s[i])});if(W.art)Wq.push(W.art);
+    const all=u.acts.concat(xa[b],perL[b]),isIn=a=>!!(a.au||a.r),isOut=a=>a.k==='write'||a.k==='speak',late=a=>a.t==='Grammatik kompakt';
+    const prac=all.filter(a=>!isIn(a)&&!isOut(a));
+    const Cq=mix(all.filter(a=>isIn(a)&&!isOut(a)),prac.filter(a=>!late(a)).concat(prac.filter(late))).concat(all.filter(a=>a.k==='write'),all.filter(a=>a.k==='speak'));
+    const out=(b===0&&IMG[n]?[{id:'c'+n+'i1',k:'imatch',t:IMG[n].t,i:IMG[n].i,g:IMG[n].g}]:[]).concat(mix(Wq,Cq));
+    if(b===2){if(test)out.push(test);fin.forEach(a=>out.push(a))}
     u.acts=out;
   });
   c.units=L;
@@ -150,7 +156,7 @@ const pic=(c,cls)=>`<div class="${cls}" style="background:linear-gradient(135deg
 
 /* ---------- Audio: Claude-Stimme (falls verfügbar) oder Sprachausgabe des Browsers ---------- */
 const VOICES=['airy','rounded','glassy','buttery'];
-const NOSPK=/^(Erstens|Zweitens|Drittens|Viertens|Und viertens|Mein Fazit|Mein Vorschlag|Thema|Interessant ist|Mein Tipp|Positiv|Antwort der Pension)$/;
+const NOSPK=/^(Erstens|Zweitens|Drittens|Viertens|Und viertens|Mein Fazit|Mein Vorschlag|Thema|Interessant ist|Mein Tipp|Positiv|Antwort der Pension|Unser Konzept heißt)$|(^| )[a-zäöü]/;
 let CT=null,PL=null;
 try{if(window.claude&&typeof window.claude.use==='function'){window.claude.use('tts').then(t=>{if(!t)return;CT=t;
   try{CT.onLine(l=>{if(PL&&PL.mode==='ct'&&PL.playing){PL.started=true;if(l&&l.id!=null)PL.idx=+l.id;PL.ui()}})}catch(e){}
@@ -416,13 +422,14 @@ function vAct(a){
 function vVG(n){
   let h=`<h2 class="cht">Vokabeln und Grammatik</h2><p>Wählen Sie ein Kapitel: ${COURSE.map(c=>`<a href="#vg-${c.n}">${c.n}</a>`).join(' · ')}</p>`;
   const c=COURSE.find(c=>c.n===n);let cards=[];
-  if(c){c.vb.forEach(b=>b.forEach(v=>cards.push(v)));c.vx.forEach(v=>cards.push(v));
+  if(c){c.vb.forEach(b=>b.forEach(v=>cards.push(v)));c.vx.forEach(v=>cards.push(v));c.vi.forEach(v=>cards.push([v[0],v[1]]));
     h+=`<h3>Kapitel ${c.n}: ${esc(c.t)}</h3><h4>Karteikarten</h4><div class="fc" id="fc" role="button" tabindex="0"></div><p style="text-align:center"><button class="btn ghost" id="fcp" aria-label="zurück">‹</button> <span id="fcn"></span> <button class="btn ghost" id="fcx" aria-label="weiter">›</button></p>
     <h4>Lernwortschatz (${c.words} Wörter)</h4>${c.vb.map((b,i)=>`<h5 class="vh">Lektion ${i+1}: ${esc(c.units[i]?c.units[i].t:'')}</h5><table class="vt"><tr><th>Deutsch</th><th>Englisch</th><th>Beispiel</th></tr>${b.map(v=>`<tr><td>${esc(v[0])}</td><td>${esc(v[1])}</td><td>${exShow(v[2])}</td></tr>`).join('')}</table>`).join('')}
     ${c.vx.length?`<h5 class="vh">Weitere Wörter aus den Texten</h5><table class="vt"><tr><th>Deutsch</th><th>Englisch</th></tr>${c.vx.map(v=>`<tr><td>${esc(v[0])}</td><td>${esc(v[1])}</td></tr>`).join('')}</table>`:''}
+    ${c.vi.length?`<h5 class="vh">Bildwörter aus Lektion 1</h5><table class="vt"><tr><th>Bild</th><th>Deutsch</th><th>Englisch</th></tr>${c.vi.map(v=>`<tr><td><span role="img" aria-label="Bild">${v[2]}</span></td><td>${esc(v[0])}</td><td>${esc(v[1])}</td></tr>`).join('')}</table>`:''}
     <h4>Grammatik und Redemittel</h4>${c.g.map(g=>`<details class="hint" open><summary>${esc(g[0])}</summary>${g[1]}</details>`).join('')}`}
   else h+=`<table class="vt"><tr><th>Kapitel</th><th>Grammatik und Redemittel</th><th>Wörter</th></tr>${COURSE.map(c=>`<tr><td><a href="#vg-${c.n}">Kapitel ${c.n}: ${esc(c.t)}</a></td><td>${c.g.map(g=>esc(g[0])).join(' · ')}</td><td>${c.words}</td></tr>`).join('')}<tr><th colspan="2">Lernwortschatz gesamt</th><th>${COURSE.reduce((s,c)=>s+c.words,0)}</th></tr></table>`;
-  h+=`<div class="passage"><p><b>Hinweis:</b> Wortlisten, Beispielsätze und Grammatikübersichten wurden eigens für diesen Übungskurs geschrieben. Jedes Wort der Lektionslisten wird im Kurs dreimal trainiert: beim Zuordnen der Bedeutung, im Satz und – bei Nomen – mit dem Artikel.</p></div>`;
+  h+=`<div class="passage"><p><b>Hinweis:</b> Wortlisten, Beispielsätze und Grammatikübersichten wurden eigens für diesen Übungskurs geschrieben. Jedes Wort der Lektionslisten wird im Kurs mindestens zweimal trainiert: beim Zuordnen der Bedeutung und im Satz (geschrieben oder gehört); ausgewählte Nomen zusätzlich mit dem Artikel. Die Bildwörter üben Sie in der ersten Aktivität jedes Kapitels.</p></div>`;
   shell('kurs',[['Meine Kurse','#home'],['Vokabeln und Grammatik',c?'#vg':null]].concat(c?[['Kapitel '+c.n]]:[]),h);
   if(c&&cards.length){let i=0,back=false;const fc=$('#fc');const show=()=>{const v=cards[i];fc.innerHTML=back?`<div><b>${esc(v[1])}</b>${v[2]?`<div class="fex">${exShow(v[2])}</div>`:''}</div>`:esc(v[0]);$('#fcn').textContent=(i+1)+' / '+cards.length};fc.onclick=()=>{back=!back;show()};fc.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();back=!back;show()}};$('#fcp').onclick=()=>{i=(i+cards.length-1)%cards.length;back=false;show()};$('#fcx').onclick=()=>{i=(i+1)%cards.length;back=false;show()};show()}
 }
